@@ -46,7 +46,7 @@ B.days.forEach((d, i) => {
 const fontFace = C.fontFile
   ? `@font-face{font-family:"${C.font}";src:url("${fileUrl(C.fontFile)}")}`
   : '';
-const fontStack = `"${C.font}", ${C.fallbackFont || 'Tahoma, Arial'}, sans-serif`;
+const fontStack = `"${C.font}", ${C.fallbackFont || 'Arial'}, sans-serif`;
 
 const CSS = `
 ${fontFace}
