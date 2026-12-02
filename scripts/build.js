@@ -24,10 +24,35 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fileUrl = (p) => 'file://' + path.resolve(p);
 const CLOSING = C.closing.replace('{advisor}', C.advisor);
 
+// التحقق من البيانات قبل البناء، حتى لا تخرج ملفات ناقصة
+const REQUIRED = ['school', 'city', 'principal', 'activityLeader', 'grade', 'advisor', 'font', 'closing'];
+const missing = REQUIRED.filter((k) => !C[k]);
+if (missing.length) {
+  console.error('بيانات ناقصة في الإعدادات: ' + missing.join('، '));
+  process.exit(1);
+}
+if (!Array.isArray(B.days) || B.days.length === 0) {
+  console.error('ملف الإذاعة لا يحتوي على أيام.');
+  process.exit(1);
+}
+B.days.forEach((d, i) => {
+  if (!d.title || !Array.isArray(d.script) || d.script.length === 0) {
+    console.error(`اليوم ${i + 1} بلا عنوان أو بلا نص.`);
+    process.exit(1);
+  }
+});
+
+// خط الجهاز: إن أُرفق ملف الخط يُضمَّن، وإلا يُستخدم الخط المثبت على الجهاز
+const fontFace = C.fontFile
+  ? `@font-face{font-family:"${C.font}";src:url("${fileUrl(C.fontFile)}")}`
+  : '';
+const fontStack = `"${C.font}", ${C.fallbackFont || 'Tahoma, Arial'}, sans-serif`;
+
 const CSS = `
+${fontFace}
 @page{size:A4;margin:14mm 16mm 18mm 16mm}
 *{box-sizing:border-box}
-body{margin:0;font-family:"${C.font}",sans-serif;color:${col.ink};direction:rtl;font-size:13.5pt;line-height:1.75}
+body{margin:0;font-family:${fontStack};color:${col.ink};direction:rtl;font-size:13.5pt;line-height:1.75}
 .head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid ${col.gold};padding-bottom:6mm;margin-bottom:6mm}
 .head .side{width:17mm;text-align:center}
 .head img{height:17mm}
